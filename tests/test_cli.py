@@ -36,6 +36,20 @@ def test_config_flag_changes_the_rules(tmp_path, capsys):
     assert main(["check", "feat: add a feature", "--config", str(config)]) == 0
 
 
+def test_config_allowed_scopes_reject_an_unknown_scope(tmp_path, capsys):
+    config = tmp_path / "semantic-git.toml"
+    config.write_text('allowed_scopes = ["parser"]\n')
+    assert (
+        main(["check", "feat(docs): add the parser", "--config", str(config)])
+        == 1
+    )
+    assert "unknown scope 'docs'" in capsys.readouterr().out
+    assert (
+        main(["check", "feat(parser): add the parser", "--config", str(config)])
+        == 0
+    )
+
+
 def test_missing_config_file_is_a_usage_error(capsys):
     assert main(["check", "feat: add it", "--config", "no-such.toml"]) == 2
     assert "error:" in capsys.readouterr().err

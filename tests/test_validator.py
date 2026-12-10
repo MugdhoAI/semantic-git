@@ -78,6 +78,25 @@ def test_syntax_errors_carry_through_as_reasons():
     ]
 
 
+def test_unknown_scope_fails_when_scopes_are_limited():
+    rules = Rules(allowed_scopes=("parser", "cli"))
+    result = validate(parse_message("feat(docs): add the parser"), rules)
+    assert not result.passed
+    assert result.reasons == ["unknown scope 'docs'"]
+
+
+def test_known_scope_passes_when_scopes_are_limited():
+    rules = Rules(allowed_scopes=("parser", "cli"))
+    result = validate(parse_message("feat(parser): add the parser"), rules)
+    assert result.passed
+
+
+def test_scopeless_message_passes_when_scopes_are_limited():
+    rules = Rules(allowed_scopes=("parser", "cli"))
+    result = validate(parse_message("fix: correct a bug"), rules)
+    assert result.passed
+
+
 def test_several_failures_are_all_reported():
     rules = Rules(require_scope=True)
     result = validate(parse_message("wip: " + "x" * 73), rules)

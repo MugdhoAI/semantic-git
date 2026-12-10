@@ -57,6 +57,27 @@ def test_finds_config_in_a_parent_directory(tmp_path, monkeypatch):
     assert load_rules().max_description_length == 40
 
 
+def test_loads_allowed_scopes_from_config(tmp_path):
+    config = tmp_path / "semantic-git.toml"
+    config.write_text('allowed_scopes = ["parser", "cli"]\n')
+    rules = load_rules(config)
+    assert rules.allowed_scopes == ("parser", "cli")
+
+
+def test_allowed_scopes_default_to_none(tmp_path):
+    config = tmp_path / "semantic-git.toml"
+    config.write_text("max_description_length = 40\n")
+    rules = load_rules(config)
+    assert rules.allowed_scopes is None
+
+
+def test_allowed_scopes_must_be_a_list_of_strings(tmp_path):
+    config = tmp_path / "semantic-git.toml"
+    config.write_text('allowed_scopes = "parser"\n')
+    with pytest.raises(ValueError, match="'allowed_scopes'"):
+        load_rules(config)
+
+
 def test_unknown_key_is_rejected(tmp_path):
     config = tmp_path / "semantic-git.toml"
     config.write_text("surprise = true\n")
