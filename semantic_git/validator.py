@@ -27,6 +27,7 @@ class Rules:
     """The rules a commit message must follow."""
 
     allowed_types: tuple[str, ...] = DEFAULT_TYPES
+    allowed_scopes: tuple[str, ...] | None = None
     max_description_length: int = DEFAULT_MAX_DESCRIPTION_LENGTH
     require_scope: bool = False
     allow_breaking: bool = True
@@ -52,6 +53,12 @@ def validate(
     reasons = list(message.errors)
     if message.type is not None and message.type not in rules.allowed_types:
         reasons.append(f"unknown type '{message.type}'")
+    if (
+        message.scope is not None
+        and rules.allowed_scopes is not None
+        and message.scope not in rules.allowed_scopes
+    ):
+        reasons.append(f"unknown scope '{message.scope}'")
     if (
         message.description is not None
         and len(message.description) > rules.max_description_length

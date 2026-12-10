@@ -27,6 +27,7 @@ DEFAULT_CONFIG_TEXT = """\
 # Uncomment a line and edit it to change that rule. Defaults are shown.
 
 # allowed_types = ["feat", "fix", "docs", "style", "refactor", "perf", "test", "build", "ci", "chore", "revert"]
+# allowed_scopes = ["parser", "validator", "config", "cli"]
 # max_description_length = 72
 # require_scope = false
 # allow_breaking = true
@@ -46,6 +47,7 @@ def write_default_config(path: Path, force: bool = False) -> Path:
 
 _KNOWN_KEYS = {
     "allowed_types",
+    "allowed_scopes",
     "max_description_length",
     "require_scope",
     "allow_breaking",
@@ -74,6 +76,21 @@ def _check_bool(value: object, key: str, path: Path) -> bool:
     return value
 
 
+def _string_list(
+    value: object, key: str, path: Path
+) -> tuple[str, ...] | None:
+    """Read a config value as a tuple of strings, or None when absent."""
+    if value is None:
+        return None
+    if isinstance(value, list):
+        value = tuple(value)
+    if not isinstance(value, tuple) or not all(
+        isinstance(item, str) for item in value
+    ):
+        raise ValueError(f"'{key}' in {path} must be a list of strings")
+    return value
+
+
 def load_rules(path: Path | str | None = None) -> Rules:
     """Load rules from ``path``, or from the nearest config file.
 
@@ -91,15 +108,13 @@ def load_rules(path: Path | str | None = None) -> Rules:
         if key not in _KNOWN_KEYS:
             raise ValueError(f"unknown config key '{key}' in {config_path}")
 
-    allowed_types = data.get("allowed_types", DEFAULT_TYPES)
-    if isinstance(allowed_types, list):
-        allowed_types = tuple(allowed_types)
-    if not isinstance(allowed_types, tuple) or not all(
-        isinstance(item, str) for item in allowed_types
-    ):
-        raise ValueError(
-            f"'allowed_types' in {config_path} must be a list of strings"
-        )
+    allowed_types = _string_list(
+        data.get("allowed_types", DEFAULT_TYPES), "allowed_types", config_path
+    )
+
+    allowed_scopes = _string_list(
+        data.get("allowed_scopes"), "allowed_scopes", config_path
+    )
 
     max_length = data.get(
         "max_description_length", DEFAULT_MAX_DESCRIPTION_LENGTH
@@ -116,6 +131,7 @@ def load_rules(path: Path | str | None = None) -> Rules:
 
     return Rules(
         allowed_types=allowed_types,
+        allowed_scopes=allowed_scopes,
         max_description_length=max_length,
         require_scope=_check_bool(
             data.get("require_scope", False), "require_scope", config_path
