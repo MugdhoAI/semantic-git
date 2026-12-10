@@ -20,6 +20,29 @@ from pathlib import Path
 from .validator import DEFAULT_MAX_DESCRIPTION_LENGTH, DEFAULT_TYPES, Rules
 
 CONFIG_FILE_NAMES = ("semantic-git.toml", ".semantic-git.toml")
+DEFAULT_CONFIG_PATH = Path("semantic-git.toml")
+
+DEFAULT_CONFIG_TEXT = """\
+# semantic-git starter configuration.
+# Uncomment a line and edit it to change that rule. Defaults are shown.
+
+# allowed_types = ["feat", "fix", "docs", "style", "refactor", "perf", "test", "build", "ci", "chore", "revert"]
+# max_description_length = 72
+# require_scope = false
+# allow_breaking = true
+"""
+
+
+def write_default_config(path: Path, force: bool = False) -> Path:
+    """Write the starter config file to ``path``.
+
+    Refuses to overwrite an existing file unless ``force`` is true.
+    Raises ``FileExistsError`` when the file exists and ``force`` is false.
+    """
+    if path.exists() and not force:
+        raise FileExistsError(f"{path} already exists, use --force to overwrite it")
+    path.write_text(DEFAULT_CONFIG_TEXT, encoding="utf-8")
+    return path
 
 _KNOWN_KEYS = {
     "allowed_types",

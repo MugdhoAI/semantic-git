@@ -6,7 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from .config import load_rules
+from .config import DEFAULT_CONFIG_PATH, load_rules, write_default_config
 from .parser import parse_message
 from .validator import validate
 
@@ -27,12 +27,37 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="path to a semantic-git.toml config file",
     )
+    init = subparsers.add_parser(
+        "init", help="write a starter semantic-git.toml config file"
+    )
+    init.add_argument(
+        "--path",
+        type=Path,
+        default=DEFAULT_CONFIG_PATH,
+        help="where to write the config file (default: semantic-git.toml)",
+    )
+    init.add_argument(
+        "--force",
+        action="store_true",
+        help="overwrite an existing config file",
+    )
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     """Run the CLI. Returns 0 for a pass, 1 for a fail, 2 for a usage error."""
     args = build_parser().parse_args(argv)
+    if args.command == "init":
+        try:
+            written = write_default_config(args.path, force=args.force)
+        except FileExistsError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+        except OSError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+        print(f"Wrote {written}")
+        return 0
     if args.command == "check":
         try:
             rules = load_rules(args.config)
