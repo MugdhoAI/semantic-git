@@ -62,3 +62,48 @@ def test_module_entry_point_reports_a_pass():
     )
     assert result.returncode == 0
     assert result.stdout == "PASS: fix: correct a bug\n"
+
+
+def test_init_writes_a_starter_config(tmp_path, capsys, monkeypatch):
+    from semantic_git.config import DEFAULT_CONFIG_TEXT
+
+    monkeypatch.chdir(tmp_path)
+    assert main(["init"]) == 0
+    written = tmp_path / "semantic-git.toml"
+    assert written.read_text() == DEFAULT_CONFIG_TEXT
+    assert capsys.readouterr().out == "Wrote semantic-git.toml\n"
+
+
+def test_init_refuses_to_overwrite_without_force(tmp_path, capsys, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    existing = tmp_path / "semantic-git.toml"
+    existing.write_text("allowed_types = [\"feat\"]\n")
+    assert main(["init"]) == 1
+    assert "already exists" in capsys.readouterr().err
+    assert existing.read_text() == "allowed_types = [\"feat\"]\n"
+
+
+def test_init_force_overwrites_an_existing_config(tmp_path, monkeypatch):
+    from semantic_git.config import DEFAULT_CONFIG_TEXT
+
+    monkeypatch.chdir(tmp_path)
+    existing = tmp_path / "semantic-git.toml"
+    existing.write_text("allowed_types = [\"feat\"]\n")
+    assert main(["init", "--force"]) == 0
+    assert existing.read_text() == DEFAULT_CONFIG_TEXT
+
+
+def test_init_writes_to_a_custom_path(tmp_path, capsys):
+    from semantic_git.config import DEFAULT_CONFIG_TEXT
+
+    target = tmp_path / "custom.toml"
+    assert main(["init", "--path", str(target)]) == 0
+    assert target.read_text() == DEFAULT_CONFIG_TEXT
+    assert capsys.readouterr().out == f"Wrote {target}\n"
+
+
+def test_init_output_is_a_usable_config(tmp_path, capsys, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    assert main(["init"]) == 0
+    capsys.readouterr()
+    assert main(["check", "fix: correct a bug"]) == 0
