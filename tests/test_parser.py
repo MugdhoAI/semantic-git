@@ -96,3 +96,16 @@ def test_empty_description_is_an_error():
 def test_type_with_digits_does_not_match():
     message = parse_message("feat2: add the parser")
     assert not message.valid_syntax
+
+
+def test_leading_blank_lines_are_ignored():
+    message = parse_message("\n\n  \nfeat: add the parser")
+    assert message.valid_syntax
+    assert message.type == "feat"
+    assert message.description == "add the parser"
+
+
+def test_leading_blank_lines_do_not_hide_the_body():
+    message = parse_message("\nfeat: add the parser\n\nwith a body line")
+    assert message.valid_syntax
+    assert message.body == "with a body line"

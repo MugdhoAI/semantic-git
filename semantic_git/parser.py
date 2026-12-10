@@ -50,7 +50,12 @@ def parse_message(text: str) -> ParsedMessage:
         message.errors.append("message is empty")
         return message
 
-    lines = text.strip("\n").splitlines()
+    lines = text.splitlines()
+    while lines and not lines[0].strip():
+        lines = lines[1:]
+    if not lines:
+        message.errors.append("message is empty")
+        return message
     match = _HEADER_PATTERN.match(lines[0])
     if match is None:
         message.errors.append(
