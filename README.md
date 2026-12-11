@@ -32,6 +32,15 @@ pip install -e .
 semantic-git check "feat(parser): reject messages with an unknown type"
 ```
 
+To validate a message saved in a file, for example the file git passes
+to a commit hook, use `--file` instead of passing the message directly:
+
+```
+semantic-git check --file .git/COMMIT_EDITMSG
+```
+
+Print the installed version with `semantic-git --version`.
+
 A message that follows the rules prints `PASS` and exits with status 0.
 A message that breaks the rules prints `FAIL`, one reason per problem,
 and exits with status 1. You can also run it without installing:
@@ -108,5 +117,6 @@ pytest
 The first working version is done: `semantic-git check` validates one
 message against configurable rules, and the rules load from a TOML config
 file. Version 0.2.0 adds `semantic-git init` for a starter config and an
-`allowed_scopes` rule. The remaining planned work is range checking and
-the git hook mode.
+`allowed_scopes` rule. Version 0.3.0 adds `semantic-git --version` and
+`semantic-git check --file` for validating a message saved in a file.
+The remaining planned work is range checking and the git hook mode.

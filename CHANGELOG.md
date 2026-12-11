@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 (2026-12-11)
+
+- Added `semantic-git --version`, which prints the installed version.
+- Added `semantic-git check --file <path>`, which validates a commit
+  message read from a file, such as the file git passes to a commit hook.
+- Fixed config loading accepting an empty `allowed_types` or
+  `allowed_scopes` list, or a list with blank entries. Those now raise a
+  clear error; omit the key to use the default instead.
+
 ## 0.2.0 (2026-12-08)
 
 - Added `semantic-git init`, which writes a starter `semantic-git.toml`
