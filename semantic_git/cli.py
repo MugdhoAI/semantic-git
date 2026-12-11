@@ -6,6 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from . import __version__
 from .config import DEFAULT_CONFIG_PATH, load_rules, write_default_config
 from .parser import parse_message
 from .validator import validate
@@ -15,6 +16,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="semantic-git",
         description="Validate commit messages against the semantic format.",
+    )
+    parser.add_argument(
+        "--version", action="version", version=f"semantic-git {__version__}"
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
     check = subparsers.add_parser(
