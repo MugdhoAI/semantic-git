@@ -121,3 +121,12 @@ def test_init_output_is_a_usable_config(tmp_path, capsys, monkeypatch):
     assert main(["init"]) == 0
     capsys.readouterr()
     assert main(["check", "fix: correct a bug"]) == 0
+
+
+def test_version_flag_prints_the_package_version(capsys):
+    from semantic_git import __version__
+
+    with pytest.raises(SystemExit) as excinfo:
+        main(["--version"])
+    assert excinfo.value.code == 0
+    assert capsys.readouterr().out == f"semantic-git {__version__}\n"
