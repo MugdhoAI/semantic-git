@@ -88,6 +88,12 @@ def _string_list(
         isinstance(item, str) for item in value
     ):
         raise ValueError(f"'{key}' in {path} must be a list of strings")
+    if not value:
+        raise ValueError(
+            f"'{key}' in {path} must not be empty, omit the key instead"
+        )
+    if any(not item.strip() for item in value):
+        raise ValueError(f"'{key}' in {path} must not contain blank entries")
     return value
 
 

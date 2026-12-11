@@ -116,3 +116,24 @@ def test_non_bool_flag_is_rejected(tmp_path):
 def test_missing_named_file_raises(tmp_path):
     with pytest.raises(FileNotFoundError):
         load_rules(tmp_path / "does-not-exist.toml")
+
+
+def test_empty_allowed_types_is_rejected(tmp_path):
+    config = tmp_path / "semantic-git.toml"
+    config.write_text("allowed_types = []\n")
+    with pytest.raises(ValueError, match="must not be empty"):
+        load_rules(config)
+
+
+def test_empty_allowed_scopes_is_rejected(tmp_path):
+    config = tmp_path / "semantic-git.toml"
+    config.write_text("allowed_scopes = []\n")
+    with pytest.raises(ValueError, match="must not be empty"):
+        load_rules(config)
+
+
+def test_blank_entry_in_allowed_types_is_rejected(tmp_path):
+    config = tmp_path / "semantic-git.toml"
+    config.write_text('allowed_types = ["feat", " "]\n')
+    with pytest.raises(ValueError, match="blank entries"):
+        load_rules(config)
