@@ -24,7 +24,16 @@ def build_parser() -> argparse.ArgumentParser:
     check = subparsers.add_parser(
         "check", help="validate one commit message"
     )
-    check.add_argument("message", help="the commit message to validate")
+    check.add_argument(
+        "message", nargs="?", default=None,
+        help="the commit message to validate",
+    )
+    check.add_argument(
+        "--file",
+        type=Path,
+        default=None,
+        help="read the commit message from a file instead",
+    )
     check.add_argument(
         "--config",
         type=Path,
@@ -63,16 +72,28 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Wrote {written}")
         return 0
     if args.command == "check":
+        if (args.message is None) == (args.file is None):
+            build_parser().error(
+                "check needs exactly one of a message or --file"
+            )
+        message = args.message
+        if args.file is not None:
+            try:
+                message = args.file.read_text(encoding="utf-8")
+            except OSError as exc:
+                print(f"error: {exc}", file=sys.stderr)
+                return 2
         try:
             rules = load_rules(args.config)
         except (OSError, ValueError) as exc:
             print(f"error: {exc}", file=sys.stderr)
             return 2
-        result = validate(parse_message(args.message), rules)
+        result = validate(parse_message(message), rules)
+        header = message.strip().splitlines()[0] if message.strip() else ""
         if result.passed:
-            print(f"PASS: {args.message}")
+            print(f"PASS: {header}")
             return 0
-        print(f"FAIL: {args.message}")
+        print(f"FAIL: {header}")
         for reason in result.reasons:
             print(f"  - {reason}")
         return 1
