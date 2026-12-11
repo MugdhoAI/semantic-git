@@ -43,8 +43,19 @@ python -m semantic_git check "fix: correct the comment range"
 These commands are still planned, not built yet:
 
 - `semantic-git check --range <range>`: validate every commit message in a range of git history.
-- `semantic-git init`: write a starter configuration file that sets the allowed types, scopes, and description length limits for a repository.
 - A git hook mode, where validation runs automatically when a commit is created and blocks messages that do not follow the configured rules.
+
+## Setup
+
+Create a starter config file in the current directory:
+
+```
+semantic-git init
+```
+
+It writes `semantic-git.toml` with every rule shown and commented out,
+so the defaults apply until you uncomment a line. Pass `--path` to write
+somewhere else, and `--force` to overwrite an existing file.
 
 ## Configuration
 
@@ -53,15 +64,17 @@ repository root or any parent directory. Every key is optional:
 
 ```toml
 allowed_types = ["feat", "fix", "docs"]
+allowed_scopes = ["parser", "cli"]
 max_description_length = 50
 require_scope = true
 allow_breaking = false
 ```
 
 The defaults are the eleven common types (feat, fix, docs, style,
-refactor, perf, test, build, ci, chore, revert), a description limit of
-72 characters, no required scope, and breaking changes allowed. Pass a
-different file with `semantic-git check --config path/to/config.toml`.
+refactor, perf, test, build, ci, chore, revert), no scope limit, a
+description limit of 72 characters, no required scope, and breaking
+changes allowed. Pass a different file with
+`semantic-git check --config path/to/config.toml`.
 
 ## First scope
 
@@ -69,7 +82,9 @@ The first working version now:
 
 - Validates one commit message at a time against the semantic format.
 - Checks the type against a configurable list of allowed types.
+- Checks the scope against a configurable list of allowed scopes.
 - Checks that a description is present and within a configurable length limit.
+- Writes a starter config file with `semantic-git init`.
 - Prints a clear pass or fail result, with a specific reason for each failure.
 - Reads its rules from a simple configuration file.
 
@@ -92,5 +107,6 @@ pytest
 
 The first working version is done: `semantic-git check` validates one
 message against configurable rules, and the rules load from a TOML config
-file. The remaining planned work is range checking, the `init` command,
-and the git hook mode.
+file. Version 0.2.0 adds `semantic-git init` for a starter config and an
+`allowed_scopes` rule. The remaining planned work is range checking and
+the git hook mode.
