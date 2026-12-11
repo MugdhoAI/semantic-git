@@ -130,3 +130,30 @@ def test_version_flag_prints_the_package_version(capsys):
         main(["--version"])
     assert excinfo.value.code == 0
     assert capsys.readouterr().out == f"semantic-git {__version__}\n"
+
+
+def test_check_reads_the_message_from_a_file(tmp_path, capsys):
+    message_file = tmp_path / "COMMIT_EDITMSG"
+    message_file.write_text("feat(parser): add the parser\n\nBody text.\n")
+    assert main(["check", "--file", str(message_file)]) == 0
+    assert capsys.readouterr().out == "PASS: feat(parser): add the parser\n"
+
+
+def test_check_file_reports_a_bad_message(tmp_path, capsys):
+    message_file = tmp_path / "COMMIT_EDITMSG"
+    message_file.write_text("random words\n")
+    assert main(["check", "--file", str(message_file)]) == 1
+    assert "FAIL: random words" in capsys.readouterr().out
+
+
+def test_check_missing_file_is_a_usage_error(capsys):
+    assert main(["check", "--file", "no-such-message.txt"]) == 2
+    assert "error:" in capsys.readouterr().err
+
+
+def test_check_rejects_both_a_message_and_a_file(tmp_path):
+    message_file = tmp_path / "COMMIT_EDITMSG"
+    message_file.write_text("feat: add it\n")
+    with pytest.raises(SystemExit) as excinfo:
+        main(["check", "feat: add it", "--file", str(message_file)])
+    assert excinfo.value.code == 2
