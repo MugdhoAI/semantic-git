@@ -16,3 +16,4 @@ semantic-git = "semantic_git.cli:main"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
