@@ -35,6 +35,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="read the commit message from a file instead",
     )
     check.add_argument(
+        "--stdin",
+        action="store_true",
+        help="read the commit message from standard input instead",
+    )
+    check.add_argument(
         "--config",
         type=Path,
         default=None,
@@ -72,11 +77,16 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Wrote {written}")
         return 0
     if args.command == "check":
-        if (args.message is None) == (args.file is None):
+        sources = sum(
+            [args.message is not None, args.file is not None, args.stdin]
+        )
+        if sources != 1:
             build_parser().error(
-                "check needs exactly one of a message or --file"
+                "check needs exactly one of a message, --file, or --stdin"
             )
         message = args.message
+        if args.stdin:
+            message = sys.stdin.read()
         if args.file is not None:
             try:
                 message = args.file.read_text(encoding="utf-8")

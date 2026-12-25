@@ -167,3 +167,29 @@ def test_check_file_ignores_git_template_comments(tmp_path, capsys):
     )
     assert main(["check", "--file", str(message_file)]) == 0
     assert capsys.readouterr().out == "PASS: feat(parser): add the parser\n"
+
+def test_check_reads_the_message_from_stdin(monkeypatch, capsys):
+    import io
+
+    monkeypatch.setattr(
+        "sys.stdin", io.StringIO("feat(parser): add the parser\n")
+    )
+    assert main(["check", "--stdin"]) == 0
+    assert capsys.readouterr().out == "PASS: feat(parser): add the parser\n"
+
+
+def test_check_stdin_reports_a_bad_message(monkeypatch, capsys):
+    import io
+
+    monkeypatch.setattr("sys.stdin", io.StringIO("random words\n"))
+    assert main(["check", "--stdin"]) == 1
+    assert "FAIL: random words" in capsys.readouterr().out
+
+
+def test_check_rejects_a_message_and_stdin_together(monkeypatch):
+    import io
+
+    monkeypatch.setattr("sys.stdin", io.StringIO("feat: add it\n"))
+    with pytest.raises(SystemExit) as excinfo:
+        main(["check", "feat: add it", "--stdin"])
+    assert excinfo.value.code == 2
