@@ -206,3 +206,11 @@ def test_check_quiet_prints_nothing_on_a_fail(capsys):
     captured = capsys.readouterr()
     assert captured.out == ""
     assert captured.err == ""
+
+def test_init_creates_missing_parent_folders(tmp_path, capsys):
+    from semantic_git.config import DEFAULT_CONFIG_TEXT
+
+    target = tmp_path / "config" / "nested" / "semantic-git.toml"
+    assert main(["init", "--path", str(target)]) == 0
+    assert target.read_text() == DEFAULT_CONFIG_TEXT
+    assert capsys.readouterr().out == f"Wrote {target}\n"

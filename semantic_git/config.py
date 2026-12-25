@@ -42,6 +42,7 @@ def write_default_config(path: Path, force: bool = False) -> Path:
     """
     if path.exists() and not force:
         raise FileExistsError(f"{path} already exists, use --force to overwrite it")
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(DEFAULT_CONFIG_TEXT, encoding="utf-8")
     return path
 
