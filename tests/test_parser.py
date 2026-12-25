@@ -133,3 +133,24 @@ def test_hash_inside_the_description_is_kept():
     message = parse_message("fix: close issue #12 in the parser")
     assert message.valid_syntax
     assert message.description == "close issue #12 in the parser"
+
+def test_merge_message_is_ignored_not_an_error():
+    message = parse_message("Merge branch 'feature/parser' into main")
+    assert message.valid_syntax
+    assert message.ignored is True
+
+
+def test_revert_and_autosquash_messages_are_ignored():
+    for text in (
+        'Revert "feat(parser): add the parser"',
+        "fixup! feat(parser): add the parser",
+        "squash! feat(parser): add the parser",
+        "amend! feat(parser): add the parser",
+    ):
+        message = parse_message(text)
+        assert message.valid_syntax, text
+        assert message.ignored is True, text
+
+
+def test_normal_message_is_not_ignored():
+    assert parse_message("feat: add the parser").ignored is False

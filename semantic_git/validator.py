@@ -50,6 +50,8 @@ def validate(
     what is wrong instead of a bare pass or fail.
     """
     rules = rules or Rules()
+    if message.ignored:
+        return ValidationResult(passed=True, reasons=[])
     reasons = list(message.errors)
     if message.type is not None and message.type not in rules.allowed_types:
         reasons.append(f"unknown type '{message.type}'")

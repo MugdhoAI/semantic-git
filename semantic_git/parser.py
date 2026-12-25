@@ -31,6 +31,7 @@ class ParsedMessage:
     breaking: bool = False
     description: str | None = None
     body: str = ""
+    ignored: bool = False
     errors: list[str] = field(default_factory=list)
 
     @property
@@ -61,6 +62,15 @@ def parse_message(text: str) -> ParsedMessage:
         lines = lines[1:]
     if not lines:
         message.errors.append("message is empty")
+        return message
+    # Messages git writes itself never follow the semantic shape, and a
+    # hook must not block them: merges, reverts, and the fixup, squash,
+    # and amend markers git rebase --autosquash consumes.
+    if lines[0].startswith(
+        ("Merge ", 'Revert "', "fixup! ", "squash! ", "amend! ")
+    ):
+        message.ignored = True
+        message.body = "\n".join(lines[1:]).strip()
         return message
     match = _HEADER_PATTERN.match(lines[0])
     if match is None:

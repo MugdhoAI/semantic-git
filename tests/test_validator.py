@@ -106,3 +106,11 @@ def test_several_failures_are_all_reported():
         "description is 73 characters, over the limit of 72",
         "a scope is required",
     ]
+
+def test_ignored_message_passes_even_with_strict_rules():
+    rules = Rules(require_scope=True, allow_breaking=False)
+    result = validate(
+        parse_message("Merge branch 'feature/parser' into main"), rules
+    )
+    assert result.passed
+    assert result.reasons == []
