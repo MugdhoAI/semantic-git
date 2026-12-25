@@ -154,3 +154,26 @@ def test_revert_and_autosquash_messages_are_ignored():
 
 def test_normal_message_is_not_ignored():
     assert parse_message("feat: add the parser").ignored is False
+
+def test_breaking_change_footer_marks_the_message_breaking():
+    message = parse_message(
+        "feat(parser): change the message shape\n"
+        "\n"
+        "BREAKING CHANGE: old messages no longer pass"
+    )
+    assert message.valid_syntax
+    assert message.breaking is True
+
+
+def test_breaking_change_hyphen_footer_also_counts():
+    message = parse_message(
+        "feat: change the shape\n\nBREAKING-CHANGE: old shape is gone"
+    )
+    assert message.breaking is True
+
+
+def test_breaking_words_in_prose_do_not_count():
+    message = parse_message(
+        "docs: explain the footer\n\nA BREAKING CHANGE: note is a footer."
+    )
+    assert message.breaking is False

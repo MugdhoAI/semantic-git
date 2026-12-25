@@ -114,3 +114,14 @@ def test_ignored_message_passes_even_with_strict_rules():
     )
     assert result.passed
     assert result.reasons == []
+
+def test_breaking_footer_fails_when_breaking_is_not_allowed():
+    rules = Rules(allow_breaking=False)
+    result = validate(
+        parse_message(
+            "feat: change the shape\n\nBREAKING CHANGE: old shape is gone"
+        ),
+        rules,
+    )
+    assert not result.passed
+    assert result.reasons == ["breaking change marker '!' is not allowed"]

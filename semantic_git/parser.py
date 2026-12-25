@@ -98,4 +98,11 @@ def parse_message(text: str) -> ParsedMessage:
     while rest and not rest[0].strip():
         rest = rest[1:]
     message.body = "\n".join(rest).strip()
+    # The conventional format also marks a breaking change with a footer,
+    # not only with the ! in the header.
+    if any(
+        line.startswith(("BREAKING CHANGE:", "BREAKING-CHANGE:"))
+        for line in message.body.splitlines()
+    ):
+        message.breaking = True
     return message
