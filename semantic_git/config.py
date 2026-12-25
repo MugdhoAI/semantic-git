@@ -77,7 +77,7 @@ def _check_bool(value: object, key: str, path: Path) -> bool:
 
 
 def _string_list(
-    value: object, key: str, path: Path
+    value: object, key: str, path: Path, lower: bool = False
 ) -> tuple[str, ...] | None:
     """Read a config value as a tuple of strings, or None when absent."""
     if value is None:
@@ -94,7 +94,15 @@ def _string_list(
         )
     if any(not item.strip() for item in value):
         raise ValueError(f"'{key}' in {path} must not contain blank entries")
-    return value
+    # Types only ever parse lowercase, so "Feat" in a config could never
+    # match. Trim, fold types to lowercase, and drop repeats so the
+    # config means what its author plainly intended.
+    cleaned = []
+    for item in value:
+        item = item.strip().lower() if lower else item.strip()
+        if item not in cleaned:
+            cleaned.append(item)
+    return tuple(cleaned)
 
 
 def load_rules(path: Path | str | None = None) -> Rules:
@@ -115,7 +123,10 @@ def load_rules(path: Path | str | None = None) -> Rules:
             raise ValueError(f"unknown config key '{key}' in {config_path}")
 
     allowed_types = _string_list(
-        data.get("allowed_types", DEFAULT_TYPES), "allowed_types", config_path
+        data.get("allowed_types", DEFAULT_TYPES),
+        "allowed_types",
+        config_path,
+        lower=True,
     )
 
     allowed_scopes = _string_list(

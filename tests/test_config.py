@@ -137,3 +137,14 @@ def test_blank_entry_in_allowed_types_is_rejected(tmp_path):
     config.write_text('allowed_types = ["feat", " "]\n')
     with pytest.raises(ValueError, match="blank entries"):
         load_rules(config)
+
+def test_allowed_types_are_trimmed_lowercased_and_deduplicated(tmp_path):
+    config = tmp_path / "semantic-git.toml"
+    config.write_text('allowed_types = ["Feat", " feat ", "FIX"]\n')
+    assert load_rules(config).allowed_types == ("feat", "fix")
+
+
+def test_allowed_scopes_are_trimmed_and_deduplicated(tmp_path):
+    config = tmp_path / "semantic-git.toml"
+    config.write_text('allowed_scopes = [" parser ", "parser", "cli"]\n')
+    assert load_rules(config).allowed_scopes == ("parser", "cli")
