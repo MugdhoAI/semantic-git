@@ -40,6 +40,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="read the commit message from standard input instead",
     )
     check.add_argument(
+        "--quiet",
+        action="store_true",
+        help="print nothing, report only through the exit status",
+    )
+    check.add_argument(
         "--config",
         type=Path,
         default=None,
@@ -99,6 +104,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"error: {exc}", file=sys.stderr)
             return 2
         result = validate(parse_message(message), rules)
+        if args.quiet:
+            return 0 if result.passed else 1
         header = next(
             (
                 line.strip()

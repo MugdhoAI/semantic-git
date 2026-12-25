@@ -193,3 +193,16 @@ def test_check_rejects_a_message_and_stdin_together(monkeypatch):
     with pytest.raises(SystemExit) as excinfo:
         main(["check", "feat: add it", "--stdin"])
     assert excinfo.value.code == 2
+
+def test_check_quiet_prints_nothing_on_a_pass(capsys):
+    assert main(["check", "--quiet", "feat(parser): add the parser"]) == 0
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err == ""
+
+
+def test_check_quiet_prints_nothing_on_a_fail(capsys):
+    assert main(["check", "--quiet", "random words"]) == 1
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err == ""
