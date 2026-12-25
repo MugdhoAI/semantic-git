@@ -89,7 +89,14 @@ def main(argv: list[str] | None = None) -> int:
             print(f"error: {exc}", file=sys.stderr)
             return 2
         result = validate(parse_message(message), rules)
-        header = message.strip().splitlines()[0] if message.strip() else ""
+        header = next(
+            (
+                line.strip()
+                for line in message.splitlines()
+                if line.strip() and not line.lstrip().startswith("#")
+            ),
+            "",
+        )
         if result.passed:
             print(f"PASS: {header}")
             return 0

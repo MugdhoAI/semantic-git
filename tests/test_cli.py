@@ -157,3 +157,13 @@ def test_check_rejects_both_a_message_and_a_file(tmp_path):
     with pytest.raises(SystemExit) as excinfo:
         main(["check", "feat: add it", "--file", str(message_file)])
     assert excinfo.value.code == 2
+
+def test_check_file_ignores_git_template_comments(tmp_path, capsys):
+    message_file = tmp_path / "COMMIT_EDITMSG"
+    message_file.write_text(
+        "# Please enter the commit message.\n"
+        "feat(parser): add the parser\n"
+        "# Lines starting with # will be ignored.\n"
+    )
+    assert main(["check", "--file", str(message_file)]) == 0
+    assert capsys.readouterr().out == "PASS: feat(parser): add the parser\n"

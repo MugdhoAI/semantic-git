@@ -109,3 +109,27 @@ def test_leading_blank_lines_do_not_hide_the_body():
     message = parse_message("\nfeat: add the parser\n\nwith a body line")
     assert message.valid_syntax
     assert message.body == "with a body line"
+
+def test_git_comment_lines_are_ignored():
+    message = parse_message(
+        "# Please enter the commit message.\n"
+        "feat(parser): add the parser\n"
+        "\n"
+        "# Lines starting with # will be ignored.\n"
+        "Body text.\n"
+    )
+    assert message.valid_syntax
+    assert message.type == "feat"
+    assert message.body == "Body text."
+
+
+def test_only_comment_lines_is_an_empty_message():
+    message = parse_message("# template only\n# nothing written\n")
+    assert not message.valid_syntax
+    assert message.errors == ["message is empty"]
+
+
+def test_hash_inside_the_description_is_kept():
+    message = parse_message("fix: close issue #12 in the parser")
+    assert message.valid_syntax
+    assert message.description == "close issue #12 in the parser"

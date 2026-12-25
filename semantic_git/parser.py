@@ -46,11 +46,17 @@ def parse_message(text: str) -> ParsedMessage:
     ``errors`` so the caller can report them.
     """
     message = ParsedMessage(raw=text)
-    if not text.strip():
+    # Git writes template guidance as comment lines in the file it hands
+    # to a commit hook, and strips them itself. Do the same, so checking
+    # that file does not fail on lines git would never keep.
+    lines = [
+        line for line in text.splitlines()
+        if not line.lstrip().startswith("#")
+    ]
+    if not any(line.strip() for line in lines):
         message.errors.append("message is empty")
         return message
 
-    lines = text.splitlines()
     while lines and not lines[0].strip():
         lines = lines[1:]
     if not lines:
