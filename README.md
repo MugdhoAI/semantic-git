@@ -1,6 +1,6 @@
 # semantic-git
 
-semantic-git is a planned command line tool that helps developers write and validate commit messages that follow semantic commit structure, often called conventional commits.
+semantic-git is a command line tool that helps developers write and validate commit messages that follow semantic commit structure, often called conventional commits.
 
 ## The problem
 
@@ -39,7 +39,22 @@ to a commit hook, use `--file` instead of passing the message directly:
 semantic-git check --file .git/COMMIT_EDITMSG
 ```
 
-Print the installed version with `semantic-git --version`.
+A message can also come from standard input, which suits scripts and
+pipelines:
+
+```
+git log -1 --format=%B | semantic-git check --stdin
+```
+
+Add `--quiet` to print nothing and report only through the exit status,
+which is what a hook or script usually wants. Print the installed
+version with `semantic-git --version`.
+
+Git comment lines in a message file are ignored, the same way git
+strips them, and messages git writes itself (merges, reverts, and
+`fixup!`, `squash!`, and `amend!` autosquash markers) always pass, so a
+hook never blocks them. A `BREAKING CHANGE:` footer counts as a breaking
+change, just like the `!` marker.
 
 A message that follows the rules prints `PASS` and exits with status 0.
 A message that breaks the rules prints `FAIL`, one reason per problem,
@@ -119,4 +134,7 @@ message against configurable rules, and the rules load from a TOML config
 file. Version 0.2.0 adds `semantic-git init` for a starter config and an
 `allowed_scopes` rule. Version 0.3.0 adds `semantic-git --version` and
 `semantic-git check --file` for validating a message saved in a file.
-The remaining planned work is range checking and the git hook mode.
+Version 0.4.0 adds `check --stdin` and `check --quiet`, ignores git
+comment lines and git written messages, counts a `BREAKING CHANGE:`
+footer as breaking, and normalizes the config lists. The remaining
+planned work is range checking and the git hook mode.

@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.4.0 (2026-12-26)
+
+- Added `semantic-git check --stdin`, which reads the commit message
+  from standard input, and `check --quiet`, which prints nothing and
+  reports only through the exit status.
+- Fixed checking a git message file failing on template comment lines.
+  Lines starting with `#` are now ignored, as git itself strips them.
+- Fixed merge, revert, and `fixup!`, `squash!`, and `amend!` messages
+  failing validation. Messages git writes itself now always pass.
+- Fixed a `BREAKING CHANGE:` footer not counting as a breaking change
+  when `allow_breaking` is false.
+- Fixed `allowed_types` entries like `"Feat"` never matching. Config
+  lists are now trimmed and deduplicated, and types are lowercased.
+- Fixed `semantic-git init --path` failing when the folder did not
+  exist yet. Parent folders are now created.
+- The test suite now runs from a fresh clone with plain `pytest`,
+  without installing the package first.
+
 ## 0.3.0 (2026-12-11)
 
 - Added `semantic-git --version`, which prints the installed version.
